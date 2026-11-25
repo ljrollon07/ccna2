@@ -1,0 +1,771 @@
+CCNA Day 3
+
+| CIDR 	| SUBNET MASK		| RIVAN | WILDCARD
+
+	|			|	|		
+| /18	|255.255.255.92		|3rd,64i|0.0.63.255		
+|/27	| 255.255.255.224	|4th,32i|0.0.0.31
+|/14	|255.252.0.0		|2nd,4i	|0.3.255.255
+|/30	|255.255.255.252	|4th14i	|0.0.0.3
+
+| Bitlength 	|	
+|42		|6b
+|1800 		|11b
+|365		|9b
+|980		|10b
+|112		|7b
+
+PRIVATE IP ADDRESS RANGE
+10.0.0.0 - 10.255.255.255 CLASS A
+172.16.0.0 - 172.31.255.255 CLASS B
+192.168.0.0 - 192.168.255.255 CLASS C
+
+==========
+
+EXAMPLE 1
+DEPARTMENT : ADMIN
+12 IPs
+Address Space 10.0.0.0/8
+
+C: 12 = 4bits
+S: -/32 -4bits = /28 to Rivan Format: (4th,16i)
+I: Ipasok si 16i sa 4th octet
+= 10.0.0.16/28
+Network Address:		10.0.0.16/28
+First Valid (+1 Net):		10.0.0.17
+Last Valid (- Broadcast):	10.0.0.30
+Broadcast (-1 NOT) : 		10.0.0.31
+Not Network +16:		10.0.0.32 /?
+
+CISCO - First Network are unusable:
+10.0.0.0/28
+10.0.0.15/28
+
+===================
+
+1. Design a network for 64 computers using the address space 192.168.53.128/25
+The first network is unusable
+
+Network Address: 192.168.53.128/25
+C: 64 = 7bits
+S: -/32 - 7bits = /25 = (4th,128i)
+I: 128i to 4th octet = 192.168.54.0/25
+
+Network Address:		192.168.54.0/25
+First Valid (+1 Net):		192.168.53.1/25
+Last Valid (- Broadcast):	192.168.53.126
+Broadcast (-1 NOT) : 		192.168.54.127
+Not Network +128:		192.168.54.128
+
+==================
+!@CoreTAAS
+conf t
+ip routing
+int fa0/9
+no sw
+no shut
+ip add 192.168.56.60 255.255.255.192
+end
+======
+!@CoreBABA
+conf t
+ip routing
+int fa0/9
+no sw
+no shut
+ip add 192.168.56.65 255.255.255.192       /64i 
+end
+
+
+To check connectivity:
+-sh ip int brief
+-sh ip route connected
+
+=========
+
+!@CMD commands
+cd desktop
+cd name
+
+git clone -b ccna https://github.com/4rthurcyber08/Rivan_Day3
+
+
+==============
+!@Securecrt
+view > command window > check or uncheck = to view terminal below same commands to all router
+
+sh alias > to view command
+
+===============
+####ROUTING
+
+STATIC ROUTING:
+Recipe
+ip route [Destination] [Subnet Mask] [Exit-Interface/Next-Hop]
+
+Ex:
+C:\Users\Administrator>tracert -d 8.8.8.8
+
+Tracing route to 8.8.8.8 over a maximum of 30 hops
+
+  1     2 ms     1 ms     3 ms  10.3.3.1    <<<< Egress 
+  2     3 ms     2 ms     2 ms  10.10.1.1  <<<< Ingress 
+  3     3 ms     2 ms     2 ms  192.168.1.1
+  4     4 ms     4 ms     4 ms  100.83.0.1
+  5     4 ms    10 ms     8 ms  122.2.203.2
+  6    12 ms    13 ms     3 ms  210.213.130.1
+  7     4 ms     4 ms     4 ms  209.85.168.210
+  8    24 ms     3 ms     3 ms  142.251.236.103
+  9     5 ms     3 ms     4 ms  216.239.51.19
+ 10     3 ms     3 ms     3 ms  8.8.8.8
+
+
+=========
+OSPF Graph
+TASK 1 : Configure a static host route from R1 destined to 10.1.1.5
+
+host - destined to 1 IP only
+ip route [Destination] [Subnet Mask] [Exit-Interface/Next-Hop]
+
+!@R1
+conf t 
+ip route 10.1.1.5 255.255.255.255 10.1.1.2
+end
+
+to check go to R1: ping 10.1.1.5
+
+=====
+TASK2 : Configure a static host router from R1 destined to 10.1.1.6 and verify.
+
+!@R1
+conf t 
+ip route 10.1.1.6 255.255.255.255 10.1.1.2
+end
+
+to check go to R1: ping 10.1.1.6
+
+======
+TASK 3: Configure a Static Network router from R3 destined for R1 10.1.1.1
+- this is for Return traffic to R1
+
+!@R3
+conf t 
+ip route 10.1.1.0 255.255.255.252 10.1.1.5
+end
+
+T0 FIX WRONG CONFIG: put NO then put the correct config aboe
+conf t 
+no ip route 10.1.1.0 255.255.255.252 10.1.1.2  >>> wrong IP 10.1.1.2
+end
+
+========
+TASK 4: Configure a static network router from R1 to reach R4 (10.1.1.10)
+
+Reach R1 to R4
+
+!@R1
+conf t 
+ip route 10.1.1.8 255.255.255.252 10.1.1.2
+end
+
+!@R2
+conf t 
+ip route 10.1.1.8 255.255.255.252 10.1.1.6
+end
+
+!@R4
+conf t 
+ip route 10.1.1.0 255.255.255.252 10.1.1.9
+end
+
+check
+R4 = ping 10.1.1.1
+R1 = ping 10.1.1.10
+
+============
+Visual Studio
+
+Open Folder
+Go to folder> Select Foloder> Rivan Day 3
+
+### Static IP addressing.
+
+~~~
+!@P1
+conf t
+ int e0/0
+  no shut
+  ip add 10.2.1.101 255.255.255.0
+  end
+show ip int brief | ex una
+~~~
+
+<br>
+
+~~~
+!@P2
+conf t
+ int e1/0
+  no shut
+  ip add 10.2.1.102 255.255.255.0
+  end
+show ip int brief | ex una
+~~~
+
+~~~
+!@S1
+conf t
+ int e1/0
+  ip add 192.168.1.133 255.255.255.224
+  no shut
+  end
+show ip int brief | ex una
+~~~
+
+<br>
+
+~~~
+!@S2
+conf t
+ int e1/0
+  ip add 10.2.2.133 255.255.255.0
+  no shut
+  end
+show ip int brief | ex una
+~~~
+
+
+### VLAN Assignment
+
+~~~
+!@C1
+conf t
+ int e1/0
+  switchport mode access
+  switchport access vlan 100
+  end
+show vlan brief
+~~~
+
+<br>
+
+~~~
+!@C2
+conf t
+ int e1/0
+  switchport mode access
+  switchport access vlan 20
+  end
+show vlan brief
+~~~
+
+<br>
+
+~~~
+!@A1
+conf t
+ int e0/0
+  switchport mode access
+  switchport access vlan 10
+  end
+show vlan brief
+~~~
+
+<br>
+
+~~~
+!@A2
+conf t
+ int e1/0
+  switchport mode access
+  switchport access vlan 10
+  end
+show vlan brief
+~~~
+
+## 🔀 Default Route & Floating Static Route
+~~~
+!@cmd
+route print
+~~~
+
+__Administrative Distance__ - Trustworthiness & Reliability of a Route Source
+
+| AD Value | Trust Value               |
+| ---      | ---                       |
+| 0        | Most Trusted              |
+| 1 - 254  | Lower Value, Higher Trust |
+| 255      | Untrusted, Discarded      |
+
+<br>
+
+~~~
+!@A1
+conf t
+ ip route 0.0.0.0 0.0.0.0 192.168.1.129 1
+ ip route 0.0.0.0 0.0.0.0 192.168.1.130 10
+ end
+~~~
+
+ADMIN DISTANCE :  [1/0]  >>> Lowest Value is primary
+S*    0.0.0.0/0 [1/0] via 192.168.1.129
+
+===============
+TASk 5: Configure a floating route to C2 - A2
+
+!@A2
+conf t
+ ip route 0.0.0.0 0.0.0.0 192.168.1.129 10
+ ip route 0.0.0.0 0.0.0.0 192.168.1.130 1
+ end
+
+
+Check: sh ip route static
+A2#
+Gateway of last resort is 192.168.1.130 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 192.168.1.130
+
+==================
+
+###PATH SELECTION RULES
+
+1. Longest Prefix Match  == /30 < /32  largest prefix will be the choice
+
+Config for P1 to reach 
+VLAN 100
+192.168.1.130
+192.168.1.131
+192.168.1.132
+~~~
+!@P1
+conf t
+ ip route 192.168.1.128 255.255.255.224 10.2.1.1
+ end
+ping 192.168.1.129
+~~~
+check:
+P1#traceroute 192.168.1.131
+Type escape sequence to abort.
+Tracing the route to access1v100.rivanit.com (192.168.1.131)
+VRF info: (vrf in name/id, vrf out name/id)
+  1 core1v10.rivanit.com (10.2.1.1) 1 msec 0 msec 0 msec   >>>> Goes to C1 first
+  2 access1v100.rivanit.com (192.168.1.131) 1 msec *  1 msec
+
+P1#traceroute 192.168.1.130
+Type escape sequence to abort.
+Tracing the route to core2v100.rivanit.com (192.168.1.130)
+VRF info: (vrf in name/id, vrf out name/id)
+  1 core1v10.rivanit.com (10.2.1.1) 1 msec 0 msec 0 msec >>>> Goes to C1 first
+  2 core2v100.rivanit.com (192.168.1.130) 1 msec *  0 msec
+
+
+2.ADMIN DISTANCE <<<< Lowest Admin Distance
+
+C=0
+S=1
+D=90
+R=120
+O=110
+IS=115
+iB=200
+eB=20
+
+Dest. 10.5.20.37
+
+
+3. Metric  (Lowest Metric) - 10.5.20.37
+
+O 10.5.20.0/25 110/30
+O 10.5.20.0/25 110/60
+O 10.5.20.0/25 110/10  <<< Correct
+O 10.5.20.0/25 110/20
+
+========
+## DYNAMIC ROUTING PROTOCOLS
+
+TYPES:
+IGP
+- Distance Vector
+	- EIGRP
+	- RIP
+- Link State
+	- OSPF
+	- IS-IS
+- EGP
+	-BGP
+
+Configuring Dynamic Routing Protocol
+
+Step 1. Find the directly connected networks.
+
+C1. 
+VLAN 10	  : 10.2.1.0/24
+VLAN 20	  : 10.2.2.0/24
+VLAN 100  : 192.168.1.128/27
+E1/1	  : 10.1.4.4/30
+
+C2.
+VLAN 10	  : 10.2.1.0/24
+VLAN 20	  : 10.2.2.0/24
+VLAN 100  : 192.168.1.128/27
+E1/1	  : 10.1.4.8/30
+
+EIGRP
+network [IP] [WILDCARD]
+
+!@C1
+conf t
+router eigrp 100
+network 10.2.1.0 0.0.0.255
+network 10.2.2.0 0.0.0.255
+network 192.168.1.128 0.0.0.31
+network 10.1.4.4  0.0.0.3
+end
+
+!@C2
+conf t
+router eigrp 100
+network 10.2.1.0 0.0.0.255
+network 10.2.2.0 0.0.0.255
+network 192.168.1.128 0.0.0.31
+network 10.1.4.8  0.0.0.3
+end
+
+To check: 
+C2#show ip eigrp neighbor
+
+EIGRP-IPv4 Neighbors for AS(100)
+H   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq
+                                                   (sec)         (ms)       Cnt Num
+2   192.168.1.129           Vl100                    10 00:00:48   41   246  0  14
+1   10.2.2.1                Vl20                     10 00:00:48 1602  5000  0  15
+0   10.2.1.1          
+
+
+Also in R4
+!@R4
+conf t
+ router eigrp 100
+no auto-summary
+network 10.1.4.8 0.0.0.3
+ network 10.1.4.4 0.0.0.3
+  end
+
+========================
+
+TASK: Configure R2 & R1 for EIGRP AS 100
+- Advertised all connected Networks
+
+1. Find the directly connected networks.
+R2
+10.46.187.22/32
+192.168.0.154 /30 (4th,4i)
+10.0.15.82/27 4th,32i
+
+tip (4th,4i)
+40+40 = 80
+80+80 = 160
+ 160-4=156
+ 156-4=152
+
+10.0.15.82/27
+
+!@R2 
+conft 
+router eigrp 100
+network 10.46.187.22 0.0.0.0
+network 192.168.0.152 0.0.0.3
+network 10.0.15.64 0.0.0.31
+end
+
+2.
+R1
+172.16.97.111/32
+172.16.160.0/21
+10.0.15.82/27
+
+!@R1
+conft 
+router eigrp 100
+network 172.16.97.111 0.0.0.0
+network 1720.16.160.0 0.0.7.255
+network 10.0.15.64 0.0.0.31
+end
+
+=======
+EIGRP Metric Weight
+
+BW
+DELAY
+LOAD
+RELIABILITY
+MTU (tx,rx)
+\
+sh ip eigrp topology 10.21.1.0
+EIGRP-IPv4 Topology Entry for AS(100)/ID(4.4.4.4) for 10.2.1.0/24
+ State is Passive, Query origin flag is 1, 2 Successor(s), FD is 281856
+  Descriptor Blocks:
+  10.1.4.6 (Ethernet1/0), from 10.1.4.6, Send flag is 0x0
+      Composite metric is (281856/2816), route is Internal   
+
+>>>>>  281856 > FEASIBLE DISTANCE - FD
+>>>>>> 2816 > REPORTED DISTANCE - RD
+
+
+
+===
+## 🔀 OSPF
+What Routing protocol to use if __Multi-Vendor__? __OSPF__
+
+BW is the only metric weights check.
+
+### Single Area OSPF
+Advertise Connected Routes:
+~~~
+!@R3
+show ip route | inc C
+~~~
+
+~~~
+!@R3
+conf t
+ router ospf 1
+  router-id 3.3.3.3
+  network 3.3.3.3 0.0.0.0 area 0
+  network 10.1.1.8 0.0.0.3 area 34
+  network 10.1.1.4 0.0.0.3 area 0
+  end
+
+=========
+
+Link State 
+
+Hello Packets > LSU (Link State Updates)
+= LSA
+- Type1 LSA - Router LSA
+
+Router ID
+Area ID
+Subnet
+Authication Type
+Network Type
+Timers
+Stub Area
+
+
+- Type 2 LSA - Network LSA (O) (DR) 
+@Edge: >sh ip ospf neighbor 
+
+- Type 3 LSA - Summary LSA ( O IA)
+ - router from diff. OSPF Area
+
+
+OSPF STATES
+DOWN
+INIT 
+TWO-WAY
+EXSTART
+EXCHANGE 
+LOAD
+FULL
+
+-Type 4 - Autonomous Systems Border Router (ASBR LSA)
+- R4
+
+- Type 5 - (O E2) - OSPF External LSA
+
+
+# REDISTRIBUTION 
+SEED METRICS
+- EIGRP
+- RIP  SEED METRIC : INFINITY
+- OSPF20
+
+
+
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+
+
+### OSPF & EIGRP Redistribution
+~~~
+!@R4
+config T
+ router eigrp 100
+  redistribute ospf 1 metric 10000 10 255 1 1500
+  exit
+ router ospf 1
+  redistribute eigrp 100 subnets
+end
+
+
+
+========
+### BGP - BORDER GATEWAY PROTOCOL
+
+### BGP
+R1 = ASN 1  
+I1 & I4(GOOGLE DNS) = ASN 45  
+I2 = ASN 2  
+I3 = ASN 1  
+
+
+~~~
+!@R1
+conf t
+ router bgp 1
+  bgp log-neighbor-changes
+   neighbor 208.8.8.4 remote-as 45
+   neighbor 207.7.7.2 remote-as 2
+   neighbor 209.9.9.3 remote-as 3
+   address-family ipv4
+	neighbor 208.8.8.4 activate
+    neighbor 207.7.7.2 activate
+    neighbor 209.9.9.3 activate
+    network 207.7.7.0 mask 255.255.255.0
+    network 208.8.8.0 mask 255.255.255.0
+    network 209.9.9.0 mask 255.255.255.0
+    end
+~~~
+
+
+Exercise
+
+!@I2 - PLDT
+config t
+ router bgp 2
+ bgp log-neighbor-changes
+ neighbor 32.3.2.3 remote-as 3
+ neighbor 25.2.5.5 remote-as 45
+ neighbor 24.2.4.4 remote-as 45
+ neighbor 207.7.7.1 remote-as 1
+ address-family ipv4
+  neighbor 32.3.2.3 activate
+  neighbor 25.2.5.5 activate
+  neighbor 24.2.4.4 activate
+  neighbor 207.7.7.1 activate
+  network 32.3.2.0 mask 255.255.255.0
+  network 25.2.5.0 mask 255.255.255.0
+  network 24.2.4.0 mask 255.255.255.0
+  network 207.7.7.0 mask 255.255.255.0
+  network 22.22.22.22 mask 255.255.255.255
+  end
+
+
+==================
+
+NAT
+
+Define INSIDE and Outside
+
+conf t
+int g0/0/0
+ip nat inside
+int g0/0/1
+ip nat outside
+
+
+!@R1
+conf t
+ ip nat inside source static 10.1.1.2 208.8.8.10 
+ ip nat inside source static 10.1.1.6 208.8.8.20
+ ip nat inside source static 10.1.1.10 208.8.8.30
+ end
+show ip nat translations
+
+============
+
+conf t
+ ip nat inside source static 10.1.4.6  208.8.8.150
+ ip nat inside source static 10.1.4.10  208.7.7.67
+ end 
+
+
+
+conf t
+ no ip nat inside source list 1 int e1/2 overload
+ end
+
+=======
+Loopback Config
+
+!@P1
+conf t
+ip route 0.0.0.0 0.0.0.0 10.2.1.1
+end
+ping 8.8.8.8
+
+========================
+
+##IPV6
+<<<<<<< IPV6 Compression Rule>>>
+
+C:\>ping -6 fe80:000a:000b:000c:0000:0000:0000:a123
+
+Pinging fe80:a:b:c::a123 with 32 bytes of data: 
+fe80:a:b:c::a123   <<< shortened multiple zeros converted to :: <<< happens only once
+
+====
+C:\>ping -6 fe80:0000:0000:000c:0000:0000:0000:a123
+Pinging fe80:0:0:c::a123 with 32 bytes of data:   <<<< longest zero become (::)
+fe80:0:0:c::a123 
+====
+
+C:\>ping -6 fe80:0000:0000:000c:000d:0000:0000:a123
+
+Pinging fe80::c:d:0:0:a123 with 32 bytes of data:  <<<< if some counts first longest zero will be converted to (::)
+
+
+
+==
+Exercise
+-000a:000c:0000:0000:0000:0000:0000:0000/64
+= a:c::/64
+
+- 0000:0000:0000:0000:0000:0000:0000:0000/0
+=::/0 = Default Gateway
+
+-fe80:0000:0000:0000:000a:0000:0000:000f/64
+=fe80::a:0:0:f/64
+
+-2002:6500:0000:3000:0000:0000:0000:0000:/64
+=2002:6500:0:3000::/64
+
+-0000:0000:0000:0000:0000:0000:0000:0001/128
+= ::1/128 = Loopback
+
+-ff00:0000:0000:beef:a00a:0aa0:0000:0000/8
+=ff00::beef:a00a:aa0:0:0/8 = Multicast Address
+
+
+===
+	Hole		Hex		i
+/77 - 5th 	|	4th	|	8i
+/38 - 3rd	|	2nd	|	4i
+/121 - 8th	|	3rd	|	8i
+
+2001:0000:0000:0000:0000:0000:0000:0000:/77
+
+2001:0000:0000:0000:0000:0000:0000:0000:/38
+
+1. 16 new sites
+subnet 2001:DB8::/50
+
+Users.admin,pc,host = CSI
+Subnets,Sites,Departments = CAI
+
+Convert 16 sites = 4bits
+Add	/50 + 4bits = /54 = 4Butas, 2nd Hex, 4i
+Insert:	 2001:0DB8:0000:0000:0000:0000:0000:0000/54
+		       :0000:
+			:0400:
+			:0800:
+			:0C00:
